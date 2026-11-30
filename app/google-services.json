@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "771986901116",
+    "project_id": "mangateka-21e7e",
+    "storage_bucket": "mangateka-21e7e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:771986901116:android:a42c3ec6e5459b869ee1f9",
+        "android_client_info": {
+          "package_name": "edu.ucam.mangateka"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAHkhNjXTM5YOznKVKXYSd-F_76bUbs94E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

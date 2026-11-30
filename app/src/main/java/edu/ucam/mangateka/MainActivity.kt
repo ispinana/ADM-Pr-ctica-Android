@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import edu.ucam.mangateka.ui.theme.MangatekaTheme
+import edu.ucam.mangateka.ui.auth.AuthTestScreen
 
 class MainActivity : ComponentActivity() {
 
@@ -17,6 +18,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MangatekaTheme {
                 HomeScreen()
+                // AuthTestScreen() // PRUEBA DE LOGIN Y REGISTRO
             }
         }
     }

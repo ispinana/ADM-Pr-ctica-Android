@@ -1,0 +1,17 @@
+package edu.ucam.mangateka.data.repository
+
+import com.google.firebase.firestore.FirebaseFirestore
+import edu.ucam.mangateka.data.model.Usuario
+import kotlinx.coroutines.tasks.await
+
+class UserRepository (private val db: FirebaseFirestore) {
+    suspend fun guardar(usuario: Usuario) {
+        db.collection("usuarios").document(usuario.id).set(usuario).await()
+    }
+
+    suspend fun obtener(uid: String): Usuario? {
+        val documento = db.collection("usuarios").document(uid).get().await()
+
+        return documento.toObject(Usuario::class.java)
+    }
+}
