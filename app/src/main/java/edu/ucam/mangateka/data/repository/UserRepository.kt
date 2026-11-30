@@ -3,8 +3,11 @@ package edu.ucam.mangateka.data.repository
 import com.google.firebase.firestore.FirebaseFirestore
 import edu.ucam.mangateka.data.model.Usuario
 import kotlinx.coroutines.tasks.await
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class UserRepository (private val db: FirebaseFirestore) {
+@Singleton
+class UserRepository @Inject constructor(private val db: FirebaseFirestore) {
     suspend fun guardar(usuario: Usuario) {
         db.collection("usuarios").document(usuario.id).set(usuario).await()
     }

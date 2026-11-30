@@ -4,39 +4,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
-
-import edu.ucam.mangateka.data.repository.AuthRepository
-import edu.ucam.mangateka.data.repository.UserRepository
-
 import edu.ucam.mangateka.HomeScreen
 import edu.ucam.mangateka.ui.profile.ProfileScreen
 
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+
 @Composable
 fun AuthTestScreen() {
-
-    // Creación del ViewModel mediante una fábrica
-    val authViewModel: AuthViewModel = viewModel(
-        factory = viewModelFactory {
-            initializer {
-                val userRepository = UserRepository(
-                    FirebaseFirestore.getInstance()
-                )
-
-                val authRepository = AuthRepository(
-                    FirebaseAuth.getInstance(),
-                    userRepository
-                )
-
-                AuthViewModel(authRepository)
-            }
-        }
-    )
+    val authViewModel: AuthViewModel = hiltViewModel()
 
     // Estado compartido entre las pantallas
     val estado by authViewModel.estado.collectAsState()

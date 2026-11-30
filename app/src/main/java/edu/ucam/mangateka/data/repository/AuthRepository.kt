@@ -3,8 +3,11 @@ package edu.ucam.mangateka.data.repository
 import com.google.firebase.auth.FirebaseAuth
 import edu.ucam.mangateka.data.model.Usuario
 import kotlinx.coroutines.tasks.await
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class AuthRepository (private val auth: FirebaseAuth, private val userRepository: UserRepository) {
+@Singleton
+class AuthRepository @Inject constructor(private val auth: FirebaseAuth, private val userRepository: UserRepository) {
     val uidActual: String? get() = auth.currentUser?.uid
 
     suspend fun iniciarSesion(email: String, password: String) {
