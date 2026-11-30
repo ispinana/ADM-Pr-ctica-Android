@@ -28,4 +28,10 @@ class AuthRepository (private val auth: FirebaseAuth, private val userRepository
 
         return userRepository.obtener(uid)
     }
+
+    suspend fun actualizarNombre(nombre: String) {
+        val uid = uidActual?: error("No hay sesión iniciada")
+
+        userRepository.actualizarNombre(uid, nombre)
+    }
 }

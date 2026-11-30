@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(contenidoPerfil: (@Composable () -> Unit)? = null) {
 
     var busqueda by remember { mutableStateOf("") }
     var seccion by remember { mutableStateOf("Inicio") }
@@ -33,7 +33,24 @@ fun HomeScreen() {
     Scaffold(
         bottomBar = {
             NavigationBar {
+                /*
                 listOf("Inicio", "Explorar", "Favoritos").forEach { item ->
+                    NavigationBarItem(
+                        selected = seccion == item,
+                        onClick = { seccion = item },
+                        icon = { Text("●") },
+                        label = { Text(item) }
+                    )
+                }
+                */
+
+                val secciones = if (contenidoPerfil != null) {
+                    listOf("Inicio", "Explorar", "Favoritos", "Perfil")
+                } else {
+                    listOf("Inicio", "Explorar", "Favoritos")
+                }
+
+                secciones.forEach { item ->
                     NavigationBarItem(
                         selected = seccion == item,
                         onClick = { seccion = item },
@@ -44,6 +61,19 @@ fun HomeScreen() {
             }
         }
     ) { padding ->
+
+        if (seccion == "Perfil" && contenidoPerfil != null) {
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
+                contenidoPerfil()
+            }
+
+            return@Scaffold
+        }
 
         LazyColumn(
             modifier = Modifier

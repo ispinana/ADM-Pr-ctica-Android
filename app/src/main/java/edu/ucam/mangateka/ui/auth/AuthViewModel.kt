@@ -201,8 +201,14 @@ class AuthViewModel(
                     else -> errorPorDefecto
                 }
 
+                val uidActual = repository.uidActual
+
+                val usuarioAnterior = _estado.value.usuario
+                    ?.takeIf { it.id == uidActual }
+
                 _estado.value = AuthUiState(
-                    sesionActiva = repository.uidActual != null,
+                    sesionActiva = uidActual != null,
+                    usuario = usuarioAnterior,
                     error = mensajeError
                 )
 
@@ -232,5 +238,39 @@ class AuthViewModel(
             error = null,
             mensaje = null
         )
+    }
+
+
+    // ========================================
+    // ACTUALIZAR PERFIL
+    // ========================================
+    fun actualizarNombre(nombre: String) {
+
+        if (_estado.value.cargando) return
+
+        val usuario = _estado.value.usuario ?: return
+
+        val nombreLimpio = nombre.trim()
+
+        if (nombreLimpio.isBlank()) {
+            mostrarError("El nombre no puede estar vacío")
+            return
+        }
+
+        if (nombreLimpio == usuario.nombre) {
+            return
+        }
+
+        ejecutar("No se pudo actualizar el perfil") {
+
+            repository.actualizarNombre(nombreLimpio)
+
+            _estado.value = _estado.value.copy(
+                usuario = usuario.copy(
+                    nombre = nombreLimpio
+                ),
+                mensaje = "Perfil actualizado correctamente"
+            )
+        }
     }
 }

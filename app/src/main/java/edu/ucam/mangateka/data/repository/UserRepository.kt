@@ -14,4 +14,8 @@ class UserRepository (private val db: FirebaseFirestore) {
 
         return documento.toObject(Usuario::class.java)
     }
+
+    suspend fun actualizarNombre(uid: String, nombre: String) {
+        db.collection("usuarios").document(uid).update("nombre", nombre).await()
+    }
 }
