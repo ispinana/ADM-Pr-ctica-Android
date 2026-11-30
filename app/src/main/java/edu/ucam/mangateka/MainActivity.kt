@@ -17,8 +17,8 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MangatekaTheme {
-                HomeScreen()
-                // AuthTestScreen() // PRUEBA DE LOGIN Y REGISTRO
+                // HomeScreen()
+                AuthTestScreen() // PRUEBA DE LOGIN Y REGISTRO
             }
         }
     }

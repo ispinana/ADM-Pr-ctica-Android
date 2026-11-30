@@ -7,136 +7,127 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
 import edu.ucam.mangateka.data.repository.AuthRepository
 import edu.ucam.mangateka.data.repository.UserRepository
 
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.CancellationException
-
 @Composable
 fun AuthTestScreen() {
 
-    val scope = rememberCoroutineScope()
+    // Creación provisional del ViewModel
+    val authViewModel: AuthViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                val userRepository = UserRepository(
+                    FirebaseFirestore.getInstance()
+                )
 
-    val userRepository = remember {
-        UserRepository(FirebaseFirestore.getInstance())
-    }
+                val authRepository = AuthRepository(
+                    FirebaseAuth.getInstance(),
+                    userRepository
+                )
 
-    val authRepository = remember {
-        AuthRepository(
-            FirebaseAuth.getInstance(),
-            userRepository
-        )
-    }
-
-    var mensaje by remember {
-        mutableStateOf("Esperando operación")
-    }
-
-    var cargando by remember {
-        mutableStateOf(false)
-    }
-
-    val email = "prueba@example.com"
-    val password = "PruebaMangateka123!"
-
-    fun ejecutar(operacion: suspend () -> Unit) {
-        cargando = true
-
-        scope.launch {
-            try {
-                operacion()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                mensaje = "Error: ${e.message}"
-            } finally {
-                cargando = false
+                AuthViewModel(authRepository)
             }
         }
-    }
+    )
+
+    // Observar el estado del ViewModel
+    val estado by authViewModel.estado.collectAsState()
+
+    // Datos ficticios de prueba
+    val nombre = "Usuario de prueba"
+    val email = "prueba@example.com"
+    val password = "PruebaMangateka123!"
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(24.dp),
+
         horizontalAlignment = Alignment.CenterHorizontally,
+
         verticalArrangement = Arrangement.spacedBy(
             16.dp,
             Alignment.CenterVertically
         )
     ) {
 
-        Text("Pruebas de Firebase")
+        Text("Pruebas de AuthViewModel")
 
         Button(
-            enabled = !cargando,
+            enabled = !estado.cargando && !estado.sesionActiva,
             onClick = {
-                ejecutar {
-                    authRepository.registrar(
-                        "Usuario de prueba",
-                        email,
-                        password
-                    )
-
-                    mensaje = "Registro correcto"
-                }
+                authViewModel.registrar(
+                    nombre,
+                    email,
+                    password,
+                    password
+                )
             }
         ) {
             Text("Probar registro")
         }
 
         Button(
-            enabled = !cargando,
+            enabled = !estado.cargando && !estado.sesionActiva,
             onClick = {
-                ejecutar {
-                    authRepository.iniciarSesion(
-                        email,
-                        password
-                    )
-
-                    mensaje = "Login correcto"
-                }
+                authViewModel.iniciarSesion(
+                    email,
+                    password
+                )
             }
         ) {
             Text("Probar login")
         }
 
         Button(
-            enabled = !cargando,
+            enabled = !estado.cargando,
             onClick = {
-                ejecutar {
-                    val uid = authRepository.uidActual
-                        ?: error("No hay sesión iniciada")
-
-                    val usuario =
-                        userRepository.obtener(uid)
-                            ?: error("No existe el perfil")
-
-                    mensaje = usuario.toString()
-                }
+                authViewModel.comprobarSesion()
             }
         ) {
             Text("Consultar perfil")
         }
 
         Button(
-            enabled = !cargando,
+            enabled = !estado.cargando && estado.sesionActiva,
             onClick = {
-                authRepository.cerrarSesion()
-                mensaje = "Sesión cerrada"
+                authViewModel.cerrarSesion()
             }
         ) {
             Text("Cerrar sesión")
         }
 
-        if (cargando) {
+        if (estado.cargando) {
             CircularProgressIndicator()
         }
 
-        Text(mensaje)
+        estado.error?.let {
+            Text(
+                text = it,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+
+        estado.mensaje?.let {
+            Text(it)
+        }
+
+        estado.usuario?.let { usuario ->
+            Text("Nombre: ${usuario.nombre}")
+            Text("Email: ${usuario.email}")
+            Text("Rol: ${usuario.rol}")
+        }
+
+        Text("Sesión activa: ${estado.sesionActiva}")
+        Text("Autenticado: ${estado.autenticado}")
+        Text("Perfil pendiente: ${estado.perfilPendiente}")
     }
 }

@@ -22,4 +22,10 @@ class AuthRepository (private val auth: FirebaseAuth, private val userRepository
     fun cerrarSesion() {
         auth.signOut()
     }
+
+    suspend fun obtenerPerfilActual(): Usuario? {
+        val uid = uidActual ?: return null
+
+        return userRepository.obtener(uid)
+    }
 }
