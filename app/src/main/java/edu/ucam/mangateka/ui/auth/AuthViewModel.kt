@@ -21,7 +21,7 @@ import javax.inject.Inject
 @HiltViewModel
 class AuthViewModel @Inject constructor(private val repository: AuthRepository) : ViewModel() {
     // Estado privado y modificable
-    private val _estado = MutableStateFlow(AuthUiState())
+    private val _estado = MutableStateFlow(AuthUiState(inicializando = true))
 
     // Estado público de solo lectura
     val estado = _estado.asStateFlow()
@@ -215,7 +215,8 @@ class AuthViewModel @Inject constructor(private val repository: AuthRepository) 
 
             } finally {
                 _estado.value = _estado.value.copy(
-                    cargando = false
+                    cargando = false,
+                    inicializando = false
                 )
             }
         }

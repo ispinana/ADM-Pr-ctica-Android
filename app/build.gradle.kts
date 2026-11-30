@@ -74,4 +74,7 @@ dependencies {
 
     // Integración de Hilt con Jetpack Compose
     implementation(libs.androidx.hilt.compose)
+
+    // Navegación entre pantallas
+    implementation(libs.androidx.navigation.compose)
 }
