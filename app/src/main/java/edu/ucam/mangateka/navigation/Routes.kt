@@ -8,4 +8,9 @@ object Routes {
 
     // Zona privada
     const val HOME = "home"
+    const val FAVORITOS = "favoritos"
+    const val HISTORIAL = "historial"
+    const val MANGA_DETAIL = "manga_detail/{mangaId}"
+
+    fun mangaDetail(mangaId: String): String = "manga_detail/$mangaId"
 }

@@ -1,26 +1,25 @@
 package edu.ucam.mangateka.navigation
 
 import androidx.activity.compose.BackHandler
-
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-
+import androidx.navigation.navArgument
 import edu.ucam.mangateka.HomeScreen
-
 import edu.ucam.mangateka.ui.auth.AuthForm
 import edu.ucam.mangateka.ui.auth.AuthViewModel
 import edu.ucam.mangateka.ui.auth.LoginScreen
 import edu.ucam.mangateka.ui.auth.RegisterScreen
-
+import edu.ucam.mangateka.ui.detail.MangaDetailScreen
+import edu.ucam.mangateka.ui.favoritos.FavoritosScreen
+import edu.ucam.mangateka.ui.historial.HistorialScreen
 import edu.ucam.mangateka.ui.profile.ProfileScreen
 
 @Composable
@@ -193,6 +192,26 @@ fun NavigationWrapper(
                 composable(Routes.HOME) {
 
                     HomeScreen(
+                        onMangaClick = { mangaId ->
+                            navController.navigate(Routes.mangaDetail(mangaId))
+                        },
+
+                        contenidoFavoritos = {
+                            FavoritosScreen(
+                                onMangaClick = { mangaId ->
+                                    navController.navigate(Routes.mangaDetail(mangaId))
+                                }
+                            )
+                        },
+
+                        contenidoHistorial = {
+                            HistorialScreen(
+                                onMangaClick = { mangaId ->
+                                    navController.navigate(Routes.mangaDetail(mangaId))
+                                }
+                            )
+                        },
+
                         contenidoPerfil = {
 
                             ProfileScreen(
@@ -214,8 +233,36 @@ fun NavigationWrapper(
                     )
                 }
 
-                // Aquí se incorporarán los futuros
-                // destinos privados de la aplicación.
+                composable(Routes.FAVORITOS) {
+                    FavoritosScreen(
+                        onMangaClick = { mangaId ->
+                            navController.navigate(Routes.mangaDetail(mangaId))
+                        }
+                    )
+                }
+
+                composable(Routes.HISTORIAL) {
+                    HistorialScreen(
+                        onMangaClick = { mangaId ->
+                            navController.navigate(Routes.mangaDetail(mangaId))
+                        }
+                    )
+                }
+
+                composable(
+                    route = Routes.MANGA_DETAIL,
+                    arguments = listOf(
+                        navArgument("mangaId") { type = NavType.StringType }
+                    )
+                ) { backStackEntry ->
+                    val mangaId = backStackEntry.arguments?.getString("mangaId") ?: ""
+                    MangaDetailScreen(
+                        mangaId = mangaId,
+                        onVolver = {
+                            navController.popBackStack()
+                        }
+                    )
+                }
             }
         }
     }

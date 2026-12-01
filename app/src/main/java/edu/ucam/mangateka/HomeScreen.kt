@@ -1,26 +1,32 @@
-
 package edu.ucam.mangateka
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
-import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.Color
 
 @Composable
-fun HomeScreen(contenidoPerfil: (@Composable () -> Unit)? = null) {
-
+fun HomeScreen(
+    onMangaClick: (String) -> Unit = {},
+    contenidoPerfil: (@Composable () -> Unit)? = null,
+    contenidoFavoritos: (@Composable () -> Unit)? = null,
+    contenidoHistorial: (@Composable () -> Unit)? = null
+) {
     var busqueda by remember { mutableStateOf("") }
-    var seccion by remember { mutableStateOf("Inicio") }
+    var seccion by remember { mutableStateOf("Home") }
+    var subTabBiblioteca by remember { mutableIntStateOf(0) } // 0: Favoritos/Guardados, 1: Historial/Lecturas
 
     val mangas = listOf(
         "One Piece",
@@ -33,123 +39,200 @@ fun HomeScreen(contenidoPerfil: (@Composable () -> Unit)? = null) {
     Scaffold(
         bottomBar = {
             NavigationBar {
-                /*
-                listOf("Inicio", "Explorar", "Favoritos").forEach { item ->
-                    NavigationBarItem(
-                        selected = seccion == item,
-                        onClick = { seccion = item },
-                        icon = { Text("●") },
-                        label = { Text(item) }
-                    )
-                }
-                */
+                val secciones = listOf(
+                    Triple("Home", Icons.Default.Home, "Home"),
+                    Triple("Buscar", Icons.Default.Search, "Buscar"),
+                    Triple("Biblioteca", Icons.Default.Book, "Biblioteca")
+                ) + if (contenidoPerfil != null) {
+                    listOf(Triple("Perfil", Icons.Default.Person, "Perfil"))
+                } else emptyList()
 
-                val secciones = if (contenidoPerfil != null) {
-                    listOf("Inicio", "Explorar", "Favoritos", "Perfil")
-                } else {
-                    listOf("Inicio", "Explorar", "Favoritos")
-                }
-
-                secciones.forEach { item ->
+                secciones.forEach { (nombre, icono, desc) ->
                     NavigationBarItem(
-                        selected = seccion == item,
-                        onClick = { seccion = item },
-                        icon = { Text("●") },
-                        label = { Text(item) }
+                        selected = seccion == nombre,
+                        onClick = { seccion = nombre },
+                        icon = { Icon(icono, contentDescription = desc) },
+                        label = { Text(nombre) }
                     )
                 }
             }
         }
     ) { padding ->
 
-        if (seccion == "Perfil" && contenidoPerfil != null) {
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-            ) {
-                contenidoPerfil()
-            }
-
-            return@Scaffold
-        }
-
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-
-            item {
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = "Mangateka",
-                    style = MaterialTheme.typography.headlineLarge
-                )
-            }
-
-            item {
-                Text(
-                    text = "Descubre tu próximo manga favorito",
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            }
-
-            item {
-                OutlinedTextField(
-                    value = busqueda,
-                    onValueChange = { busqueda = it },
-                    label = { Text("Buscar mangas") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-            }
-
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Column(modifier = Modifier.padding(20.dp)) {
-                        Text(
-                            text = "¡Bienvenido a Mangateka!",
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                        Text("Explora mangas y descubre nuevas historias.")
+        when (seccion) {
+            "Perfil" -> {
+                if (contenidoPerfil != null) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                    ) {
+                        contenidoPerfil()
                     }
                 }
             }
 
-            item {
-                Text(
-                    text = "Mangas populares",
-                    style = MaterialTheme.typography.titleLarge
-                )
+            "Biblioteca" -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                ) {
+                    SecondaryTabRow(selectedTabIndex = subTabBiblioteca) {
+                        Tab(
+                            selected = subTabBiblioteca == 0,
+                            onClick = { subTabBiblioteca = 0 },
+                            text = { Text("Favoritos (Guardados)", fontWeight = FontWeight.SemiBold) }
+                        )
+                        Tab(
+                            selected = subTabBiblioteca == 1,
+                            onClick = { subTabBiblioteca = 1 },
+                            text = { Text("Historial (Lecturas)", fontWeight = FontWeight.SemiBold) }
+                        )
+                    }
+
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        if (subTabBiblioteca == 0 && contenidoFavoritos != null) {
+                            contenidoFavoritos()
+                        } else if (subTabBiblioteca == 1 && contenidoHistorial != null) {
+                            contenidoHistorial()
+                        }
+                    }
+                }
             }
 
-            items(
-                mangas.filter {
-                    it.contains(busqueda, ignoreCase = true)
-                }
-            ) { manga ->
-
-                Card(
-                    modifier = Modifier.fillMaxWidth()
+            "Buscar" -> {
+                // Placeholder para la sección de búsqueda y categorías (Ágata)
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = manga,
-                            style = MaterialTheme.typography.titleMedium
-                        )
+                    Text(
+                        text = "Buscar en el Catálogo",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    OutlinedTextField(
+                        value = busqueda,
+                        onValueChange = { busqueda = it },
+                        label = { Text("Filtros por categoría / género") },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    Text(
+                        text = "Explora el catálogo completo de Mangateka por categorías y géneros.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
 
-                        
+            else -> {
+                // Home -> Recomendaciones
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Text(
+                            text = "Mangateka",
+                            style = MaterialTheme.typography.headlineLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    item {
+                        Text(
+                            text = "Descubre tu próximo manga favorito",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    item {
+                        OutlinedTextField(
+                            value = busqueda,
+                            onValueChange = { busqueda = it },
+                            label = { Text("Buscar mangas") },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Buscar") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true
+                        )
+                    }
+
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+                        ) {
+                            Column(modifier = Modifier.padding(20.dp)) {
+                                Text(
+                                    text = "¡Bienvenido a Mangateka!",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "Recomendaciones y novedades destacadas para ti.",
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            }
+                        }
+                    }
+
+                    item {
+                        Text(
+                            text = "Recomendaciones populares",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    items(
+                        mangas.filter {
+                            it.contains(busqueda, ignoreCase = true)
+                        }
+                    ) { manga ->
+                        val mangaId = manga.lowercase().replace(" ", "-")
+
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onMangaClick(mangaId) },
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column {
+                                    Text(
+                                        text = manga,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Text(
+                                        text = "Toca para ver detalle y guardar u organizar lectura",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
