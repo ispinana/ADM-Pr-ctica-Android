@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -22,6 +24,8 @@ import edu.ucam.mangateka.ui.auth.LoginScreen
 import edu.ucam.mangateka.ui.auth.RegisterScreen
 
 import edu.ucam.mangateka.ui.profile.ProfileScreen
+import edu.ucam.mangateka.ui.catalog.DetalleCatalogoScreen
+import edu.ucam.mangateka.viewmodel.CatalogoViewModel
 
 @Composable
 fun NavigationWrapper(
@@ -193,6 +197,11 @@ fun NavigationWrapper(
                 composable(Routes.HOME) {
 
                     HomeScreen(
+                        abrirManga = { mangaId ->
+                            navController.navigate(Routes.mangaDetail(mangaId)) {
+                                launchSingleTop = true
+                            }
+                        },
                         contenidoPerfil = {
 
                             ProfileScreen(
@@ -211,6 +220,21 @@ fun NavigationWrapper(
                                 }
                             )
                         }
+                    )
+                }
+
+                composable(
+                    route = Routes.MANGA_DETAIL_ROUTE,
+                    arguments = listOf(navArgument(Routes.MANGA_ID) { type = NavType.StringType })
+                ) { entrada ->
+                    val mangaId = requireNotNull(entrada.arguments?.getString(Routes.MANGA_ID))
+                    val inicio = remember(entrada) { navController.getBackStackEntry(Routes.HOME) }
+                    val catalogoViewModel: CatalogoViewModel = hiltViewModel(inicio)
+
+                    DetalleCatalogoScreen(
+                        mangaId = mangaId,
+                        viewModel = catalogoViewModel,
+                        volver = { navController.popBackStack() }
                     )
                 }
 
