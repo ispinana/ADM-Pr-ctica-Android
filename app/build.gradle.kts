@@ -77,4 +77,12 @@ dependencies {
 
     // Navegación entre pantallas
     implementation(libs.androidx.navigation.compose)
+
+    // Base de datos local - Room (Santiago Colomer Andreu)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
+
+    // Iconos de Material
+    implementation("androidx.compose.material:material-icons-extended:1.7.8")
 }
