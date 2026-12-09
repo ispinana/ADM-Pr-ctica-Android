@@ -1,32 +1,56 @@
 package edu.ucam.mangateka.ui.catalog
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import edu.ucam.mangateka.R
 import edu.ucam.mangateka.data.model.MangaCatalogo
+import edu.ucam.mangateka.ui.theme.PapelEditorial
+import edu.ucam.mangateka.ui.theme.RosaEditorial
+import edu.ucam.mangateka.ui.theme.TintaEditorial
 import edu.ucam.mangateka.viewmodel.CatalogoUiState
 
 @Composable
@@ -39,68 +63,45 @@ internal fun CatalogoContenido(
     onAbrirManga: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = if (explorar) "Explorar" else "Mangateka",
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(top = 16.dp)
-        )
-        OutlinedTextField(
-            value = estado.busqueda,
-            onValueChange = onBusqueda,
-            label = { Text("Buscar por título o autor") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            trailingIcon = if (estado.busqueda.isNotEmpty()) {
-                { TextButton(onClick = { onBusqueda("") }) { Text("Borrar") } }
-            } else null
-        )
+    val margenes = PaddingValues(start = 18.dp, top = 14.dp, end = 18.dp, bottom = 20.dp)
+    val lista = Modifier.widthIn(max = 920.dp).fillMaxSize()
+    val mangas = if (explorar) estado.resultados else estado.mangas
+    val cabecera: @Composable () -> Unit = {
+        CabeceraCatalogo(estado, explorar, mangas.size, onBusqueda, onGenero)
+    }
+    val sinResultados = estado.cargando || estado.error || mangas.isEmpty()
 
-        if (estado.generos.isNotEmpty()) {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item {
-                    FilterChip(
-                        selected = estado.generoSeleccionado == null,
-                        onClick = { onGenero(null) },
-                        label = { Text("Todos") }
-                    )
-                }
-                items(estado.generos, key = { it }) { genero ->
-                    val seleccionado = estado.generoSeleccionado == genero
-                    FilterChip(
-                        selected = seleccionado,
-                        onClick = { onGenero(if (seleccionado) null else genero) },
-                        label = { Text(genero) }
-                    )
-                }
-            }
-        }
-
-        when {
-            estado.cargando -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
-            estado.error -> MensajeCatalogo("No se pudo cargar el catálogo.", onReintentar)
-            estado.mangas.isEmpty() -> MensajeCatalogo("Todavía no hay mangas en el catálogo.", onReintentar)
-            estado.resultados.isEmpty() -> MensajeCatalogo("No hay mangas que coincidan con los filtros.")
-            explorar -> LazyVerticalGrid(
+    Box(modifier.imePadding(), contentAlignment = Alignment.TopCenter) {
+        if (explorar) {
+            LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 148.dp),
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = lista,
+                contentPadding = margenes,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(estado.resultados, key = { it.id }) { manga ->
-                    TarjetaManga(manga) { onAbrirManga(manga.id) }
+                item(span = { GridItemSpan(maxLineSpan) }) { cabecera() }
+                if (sinResultados) {
+                    item(span = { GridItemSpan(maxLineSpan) }) { EstadoCatalogo(estado, onReintentar) }
+                } else {
+                    items(mangas, key = { it.id }) { manga ->
+                        TarjetaManga(manga, enCuadricula = true) { onAbrirManga(manga.id) }
+                    }
                 }
             }
-            else -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+        } else {
+            LazyColumn(
+                modifier = lista,
+                contentPadding = margenes,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                items(estado.resultados, key = { it.id }) { manga ->
-                    TarjetaManga(manga) { onAbrirManga(manga.id) }
+                item { cabecera() }
+                if (sinResultados) {
+                    item { EstadoCatalogo(estado, onReintentar) }
+                } else {
+                    items(mangas, key = { it.id }) { manga ->
+                        TarjetaManga(manga, enCuadricula = false) { onAbrirManga(manga.id) }
+                    }
                 }
             }
         }
@@ -108,38 +109,216 @@ internal fun CatalogoContenido(
 }
 
 @Composable
-private fun TarjetaManga(manga: MangaCatalogo, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                manga.titulo,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (manga.autor.isNotEmpty()) {
-                Text(manga.autor, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            if (manga.generos.isNotEmpty()) {
+private fun CabeceraCatalogo(
+    estado: CatalogoUiState,
+    explorar: Boolean,
+    cantidad: Int,
+    onBusqueda: (String) -> Unit,
+    onGenero: (String?) -> Unit
+) {
+    val colores = MaterialTheme.colorScheme
+    val forma = MaterialTheme.shapes.extraLarge
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 132.dp).clip(forma)
+                .background(Brush.horizontalGradient(listOf(TintaEditorial, Color(0xFF633849)))),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            MotivoEditorial(RosaEditorial, Modifier.matchParentSize(), centroHorizontal = 0.88f)
+            Column(
+                modifier = Modifier.padding(start = 20.dp, end = 64.dp, top = 22.dp, bottom = 22.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 Text(
-                    manga.generos.joinToString(" · "),
-                    style = MaterialTheme.typography.labelMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    text = if (explorar) "Explorar" else "Mangateka",
+                    style = MaterialTheme.typography.displaySmall,
+                    color = PapelEditorial,
+                    modifier = Modifier.semantics { heading() }
+                )
+                Text(
+                    text = if (explorar) "Catálogo por géneros" else "Catálogo de manga",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = RosaEditorial
                 )
             }
         }
+
+        if (explorar) {
+            OutlinedTextField(
+                value = estado.busqueda,
+                onValueChange = onBusqueda,
+                label = { Text("Buscar por título o autor") },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_manga_buscar), null) },
+                trailingIcon = if (estado.busqueda.isNotEmpty()) {
+                    {
+                        IconButton(onClick = { onBusqueda("") }) {
+                            Icon(painterResource(R.drawable.ic_manga_cerrar), "Borrar búsqueda")
+                        }
+                    }
+                } else null,
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = colores.surface,
+                    unfocusedContainerColor = colores.surface
+                )
+            )
+
+            if (estado.generos.isNotEmpty()) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item {
+                        FilterChip(
+                            selected = estado.generoSeleccionado == null,
+                            onClick = { onGenero(null) },
+                            label = { Text("Todos") }
+                        )
+                    }
+                    items(estado.generos, key = { it }) { genero ->
+                        val seleccionado = estado.generoSeleccionado == genero
+                        FilterChip(
+                            selected = seleccionado,
+                            onClick = { onGenero(if (seleccionado) null else genero) },
+                            label = { Text(genero) }
+                        )
+                    }
+                }
+            }
+        }
+
+        if (!estado.cargando && !estado.error && estado.mangas.isNotEmpty()) {
+            Text(
+                text = if (cantidad == 1) "1 obra" else "$cantidad obras",
+                style = MaterialTheme.typography.labelLarge,
+                color = colores.onSurfaceVariant,
+                modifier = Modifier.padding(start = 2.dp)
+            )
+        }
     }
 }
 
 @Composable
-internal fun MensajeCatalogo(mensaje: String, onReintentar: (() -> Unit)? = null) {
-    Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+private fun EstadoCatalogo(estado: CatalogoUiState, onReintentar: () -> Unit) {
+    when {
+        estado.cargando -> Box(
+            Modifier.fillMaxWidth().heightIn(min = 168.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Text(mensaje)
+            CircularProgressIndicator(modifier = Modifier.size(32.dp))
+        }
+        estado.error -> MensajeCatalogo(
+            titulo = "No se pudo cargar el catálogo",
+            onReintentar = onReintentar
+        )
+        estado.mangas.isEmpty() -> MensajeCatalogo(
+            titulo = "Todavía no hay mangas en el catálogo",
+            onReintentar = onReintentar
+        )
+        else -> MensajeCatalogo(
+            titulo = "Sin coincidencias",
+            detalle = "Prueba con otro título, autor o género.",
+            icono = R.drawable.ic_manga_buscar
+        )
+    }
+}
+
+@Composable
+private fun TarjetaManga(manga: MangaCatalogo, enCuadricula: Boolean, onClick: () -> Unit) {
+    val colores = MaterialTheme.colorScheme
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = colores.surface),
+        border = BorderStroke(1.dp, colores.outlineVariant)
+    ) {
+        if (enCuadricula) {
+            Column {
+                IlustracionManga(manga.id, Modifier.fillMaxWidth().height(112.dp))
+                DatosTarjeta(manga, Modifier.padding(12.dp))
+            }
+        } else {
+            Row(
+                modifier = Modifier.padding(9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                IlustracionManga(
+                    manga.id,
+                    Modifier.size(width = 64.dp, height = 72.dp).clip(MaterialTheme.shapes.small)
+                )
+                DatosTarjeta(manga, Modifier.weight(1f).padding(end = 4.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun DatosTarjeta(manga: MangaCatalogo, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(
+            text = manga.titulo,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        if (manga.autor.isNotEmpty()) {
+            Text(
+                text = manga.autor,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        if (manga.generos.isNotEmpty()) {
+            Text(
+                text = manga.generos.joinToString(" · "),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+internal fun MensajeCatalogo(
+    titulo: String,
+    detalle: String? = null,
+    icono: Int = R.drawable.ic_manga_libro,
+    onReintentar: (() -> Unit)? = null
+) {
+    val colores = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = colores.surface,
+        border = BorderStroke(1.dp, colores.outlineVariant)
+    ) {
+        Column(
+            modifier = Modifier.padding(22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Surface(
+                color = colores.primaryContainer,
+                contentColor = colores.onPrimaryContainer,
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Icon(painterResource(icono), null, Modifier.padding(10.dp).size(24.dp))
+            }
+            Text(titulo, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            if (detalle != null) {
+                Text(
+                    detalle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colores.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+            }
             if (onReintentar != null) {
                 Button(onClick = onReintentar) { Text("Volver a cargar") }
             }

@@ -1,58 +1,87 @@
 package edu.ucam.mangateka.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+private val Claro = lightColorScheme(
+    primary = Color(0xFF9B3548),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFFFDAD9),
+    onPrimaryContainer = Color(0xFF561522),
+    secondary = Color(0xFF76504D),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFF4E2DB),
+    onSecondaryContainer = Color(0xFF482A29),
+    tertiary = Color(0xFF4B6269),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFDCEAED),
+    onTertiaryContainer = Color(0xFF253D45),
+    background = Color(0xFFFAF5EF),
+    onBackground = TintaEditorial,
+    surface = Color(0xFFFFFCF8),
+    onSurface = TintaEditorial,
+    surfaceVariant = Color(0xFFEDE1DD),
+    onSurfaceVariant = Color(0xFF665657),
+    outline = Color(0xFF857474),
+    outlineVariant = Color(0xFFE0D1CB),
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFFBF2ED),
+    surfaceContainer = Color(0xFFF5EBE5),
+    surfaceContainerHigh = Color(0xFFEFE5DF),
+    surfaceContainerHighest = Color(0xFFE9DED8)
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+private val Oscuro = darkColorScheme(
+    primary = Color(0xFFFFB3BC),
+    onPrimary = Color(0xFF601627),
+    primaryContainer = Color(0xFF6D2939),
+    onPrimaryContainer = Color(0xFFFFDADD),
+    secondary = Color(0xFFEDBEB7),
+    onSecondary = Color(0xFF462926),
+    secondaryContainer = Color(0xFF513632),
+    onSecondaryContainer = Color(0xFFFFDAD4),
+    tertiary = Color(0xFFAFCDD6),
+    onTertiary = Color(0xFF253D45),
+    tertiaryContainer = Color(0xFF354D54),
+    onTertiaryContainer = Color(0xFFD4EAF1),
+    background = Color(0xFF181318),
+    onBackground = Color(0xFFF5E7E6),
+    surface = Color(0xFF221B22),
+    onSurface = Color(0xFFF5E7E6),
+    surfaceVariant = Color(0xFF493A43),
+    onSurfaceVariant = Color(0xFFD7C3C8),
+    outline = Color(0xFFA38E96),
+    outlineVariant = Color(0xFF55454D),
+    surfaceContainerLowest = Color(0xFF161116),
+    surfaceContainerLow = Color(0xFF261E26),
+    surfaceContainer = Color(0xFF2C232C),
+    surfaceContainerHigh = Color(0xFF372D36),
+    surfaceContainerHighest = Color(0xFF423740)
+)
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+private val Formas = Shapes(
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp)
 )
 
 @Composable
 fun MangatekaTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
     MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
+        colorScheme = if (darkTheme) Oscuro else Claro,
+        typography = Tipografia,
+        shapes = Formas,
         content = content
     )
 }
