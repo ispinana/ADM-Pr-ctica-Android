@@ -82,7 +82,9 @@ class AuthViewModel @Inject constructor(private val repository: AuthRepository) 
         password: String,
         confirmarPassword: String
     ) {
-        if (_estado.value.cargando) return
+        if (_estado.value.cargando ||
+            _estado.value.sesionActiva
+        ) return
 
         if (nombre.isBlank() ||
             email.isBlank() ||

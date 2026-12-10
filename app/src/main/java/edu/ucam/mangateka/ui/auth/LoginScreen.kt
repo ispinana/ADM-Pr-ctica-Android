@@ -26,6 +26,8 @@ fun LoginScreen(
         titulo = "Iniciar sesión",
         estado = estado
     ) {
+        Text("Tu próxima historia te espera.")
+
         // Correo electrónico
         AuthTextField(
             valor = email,
