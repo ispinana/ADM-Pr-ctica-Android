@@ -1,8 +1,10 @@
 package edu.ucam.mangateka
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -47,21 +49,24 @@ fun HomeScreen(
     Scaffold(
         containerColor = colores.background,
         bottomBar = {
-            NavigationBar(containerColor = colores.surface, tonalElevation = 0.dp) {
-                secciones.forEach { (nombre, icono) ->
-                    NavigationBarItem(
-                        selected = seccion == nombre,
-                        onClick = { seccion = nombre },
-                        icon = { Icon(painterResource(icono), contentDescription = null) },
-                        label = { Text(nombre) },
-                        colors = NavigationBarItemDefaults.colors(
-                            indicatorColor = colores.primaryContainer,
-                            selectedIconColor = colores.onPrimaryContainer,
-                            selectedTextColor = colores.primary,
-                            unselectedIconColor = colores.onSurfaceVariant,
-                            unselectedTextColor = colores.onSurfaceVariant
+            Column {
+                HorizontalDivider(color = colores.onSurface.copy(alpha = 0.72f))
+                NavigationBar(containerColor = colores.surface, tonalElevation = 0.dp) {
+                    secciones.forEach { (nombre, icono) ->
+                        NavigationBarItem(
+                            selected = seccion == nombre,
+                            onClick = { seccion = nombre },
+                            icon = { Icon(painterResource(icono), contentDescription = null) },
+                            label = { Text(nombre) },
+                            colors = NavigationBarItemDefaults.colors(
+                                indicatorColor = colores.primaryContainer,
+                                selectedIconColor = colores.onPrimaryContainer,
+                                selectedTextColor = colores.primary,
+                                unselectedIconColor = colores.onSurfaceVariant,
+                                unselectedTextColor = colores.onSurfaceVariant
+                            )
                         )
-                    )
+                    }
                 }
             }
         }

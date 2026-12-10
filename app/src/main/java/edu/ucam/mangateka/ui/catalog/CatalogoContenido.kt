@@ -27,6 +27,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,8 +40,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -48,9 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import edu.ucam.mangateka.R
 import edu.ucam.mangateka.data.model.MangaCatalogo
-import edu.ucam.mangateka.ui.theme.PapelEditorial
-import edu.ucam.mangateka.ui.theme.RosaEditorial
-import edu.ucam.mangateka.ui.theme.TintaEditorial
+import edu.ucam.mangateka.ui.theme.RojoEditorial
 import edu.ucam.mangateka.viewmodel.CatalogoUiState
 
 @Composable
@@ -117,30 +115,27 @@ private fun CabeceraCatalogo(
     onGenero: (String?) -> Unit
 ) {
     val colores = MaterialTheme.colorScheme
-    val forma = MaterialTheme.shapes.extraLarge
-
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 132.dp).clip(forma)
-                .background(Brush.horizontalGradient(listOf(TintaEditorial, Color(0xFF633849)))),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            MotivoEditorial(RosaEditorial, Modifier.matchParentSize(), centroHorizontal = 0.88f)
+        MarcoVineta(modifier = Modifier.fillMaxWidth()) {
             Column(
-                modifier = Modifier.padding(start = 20.dp, end = 64.dp, top = 22.dp, bottom = 22.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
                     text = if (explorar) "Explorar" else "Mangateka",
                     style = MaterialTheme.typography.displaySmall,
-                    color = PapelEditorial,
                     modifier = Modifier.semantics { heading() }
                 )
-                Text(
-                    text = if (explorar) "Catálogo por géneros" else "Catálogo de manga",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = RosaEditorial
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(Modifier.size(width = 20.dp, height = 4.dp).background(RojoEditorial))
+                    Text(
+                        text = if (explorar) "Catálogo por géneros" else "Catálogo de manga",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
             }
         }
 
@@ -167,12 +162,18 @@ private fun CabeceraCatalogo(
             )
 
             if (estado.generos.isNotEmpty()) {
+                val coloresFiltro = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = colores.primaryContainer,
+                    selectedLabelColor = colores.onPrimaryContainer
+                )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
                         FilterChip(
                             selected = estado.generoSeleccionado == null,
                             onClick = { onGenero(null) },
-                            label = { Text("Todos") }
+                            label = { Text("Todos") },
+                            shape = MaterialTheme.shapes.small,
+                            colors = coloresFiltro
                         )
                     }
                     items(estado.generos, key = { it }) { genero ->
@@ -180,7 +181,9 @@ private fun CabeceraCatalogo(
                         FilterChip(
                             selected = seleccionado,
                             onClick = { onGenero(if (seleccionado) null else genero) },
-                            label = { Text(genero) }
+                            label = { Text(genero) },
+                            shape = MaterialTheme.shapes.small,
+                            colors = coloresFiltro
                         )
                     }
                 }
@@ -231,11 +234,12 @@ private fun TarjetaManga(manga: MangaCatalogo, enCuadricula: Boolean, onClick: (
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = colores.surface),
-        border = BorderStroke(1.dp, colores.outlineVariant)
+        border = BorderStroke(1.dp, colores.onSurface.copy(alpha = 0.72f))
     ) {
         if (enCuadricula) {
             Column {
                 IlustracionManga(manga.id, Modifier.fillMaxWidth().height(112.dp))
+                HorizontalDivider(color = colores.onSurface.copy(alpha = 0.72f))
                 DatosTarjeta(manga, Modifier.padding(12.dp))
             }
         } else {

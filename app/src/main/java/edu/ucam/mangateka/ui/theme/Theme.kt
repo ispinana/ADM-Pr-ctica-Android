@@ -1,7 +1,7 @@
 package edu.ucam.mangateka.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -11,66 +11,68 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val Claro = lightColorScheme(
-    primary = Color(0xFF9B3548),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFDAD9),
-    onPrimaryContainer = Color(0xFF561522),
-    secondary = Color(0xFF76504D),
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFF4E2DB),
-    onSecondaryContainer = Color(0xFF482A29),
-    tertiary = Color(0xFF4B6269),
-    onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFDCEAED),
-    onTertiaryContainer = Color(0xFF253D45),
-    background = Color(0xFFFAF5EF),
+    primary = RojoEditorial,
+    onPrimary = PapelEditorial,
+    primaryContainer = RojoEditorial,
+    onPrimaryContainer = PapelEditorial,
+    secondary = Color(0xFF505050),
+    onSecondary = PapelEditorial,
+    secondaryContainer = Color(0xFFEDEDED),
+    onSecondaryContainer = TintaEditorial,
+    tertiary = Color(0xFF484848),
+    onTertiary = PapelEditorial,
+    tertiaryContainer = Color(0xFFF0F0F0),
+    onTertiaryContainer = TintaEditorial,
+    background = Color(0xFFF7F7F7),
     onBackground = TintaEditorial,
-    surface = Color(0xFFFFFCF8),
+    surface = PapelEditorial,
     onSurface = TintaEditorial,
-    surfaceVariant = Color(0xFFEDE1DD),
-    onSurfaceVariant = Color(0xFF665657),
-    outline = Color(0xFF857474),
-    outlineVariant = Color(0xFFE0D1CB),
-    surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFFBF2ED),
-    surfaceContainer = Color(0xFFF5EBE5),
-    surfaceContainerHigh = Color(0xFFEFE5DF),
-    surfaceContainerHighest = Color(0xFFE9DED8)
+    surfaceVariant = Color(0xFFECECEC),
+    onSurfaceVariant = Color(0xFF4F4F4F),
+    outline = Color(0xFF727272),
+    outlineVariant = Color(0xFFD4D4D4),
+    surfaceTint = Color(0xFF444444),
+    surfaceContainerLowest = PapelEditorial,
+    surfaceContainerLow = Color(0xFFF7F7F7),
+    surfaceContainer = Color(0xFFF0F0F0),
+    surfaceContainerHigh = Color(0xFFE8E8E8),
+    surfaceContainerHighest = Color(0xFFDCDCDC)
 )
 
 private val Oscuro = darkColorScheme(
-    primary = Color(0xFFFFB3BC),
-    onPrimary = Color(0xFF601627),
-    primaryContainer = Color(0xFF6D2939),
-    onPrimaryContainer = Color(0xFFFFDADD),
-    secondary = Color(0xFFEDBEB7),
-    onSecondary = Color(0xFF462926),
-    secondaryContainer = Color(0xFF513632),
-    onSecondaryContainer = Color(0xFFFFDAD4),
-    tertiary = Color(0xFFAFCDD6),
-    onTertiary = Color(0xFF253D45),
-    tertiaryContainer = Color(0xFF354D54),
-    onTertiaryContainer = Color(0xFFD4EAF1),
-    background = Color(0xFF181318),
-    onBackground = Color(0xFFF5E7E6),
-    surface = Color(0xFF221B22),
-    onSurface = Color(0xFFF5E7E6),
-    surfaceVariant = Color(0xFF493A43),
-    onSurfaceVariant = Color(0xFFD7C3C8),
-    outline = Color(0xFFA38E96),
-    outlineVariant = Color(0xFF55454D),
-    surfaceContainerLowest = Color(0xFF161116),
-    surfaceContainerLow = Color(0xFF261E26),
-    surfaceContainer = Color(0xFF2C232C),
-    surfaceContainerHigh = Color(0xFF372D36),
-    surfaceContainerHighest = Color(0xFF423740)
+    primary = RojoSobreNegro,
+    onPrimary = TintaEditorial,
+    primaryContainer = RojoEditorial,
+    onPrimaryContainer = PapelEditorial,
+    secondary = Color(0xFFCDCDCD),
+    onSecondary = TintaEditorial,
+    secondaryContainer = Color(0xFF303030),
+    onSecondaryContainer = PapelEditorial,
+    tertiary = Color(0xFFD0D0D0),
+    onTertiary = TintaEditorial,
+    tertiaryContainer = Color(0xFF292929),
+    onTertiaryContainer = PapelEditorial,
+    background = TintaEditorial,
+    onBackground = PapelEditorial,
+    surface = Color(0xFF1F1F1F),
+    onSurface = PapelEditorial,
+    surfaceVariant = Color(0xFF333333),
+    onSurfaceVariant = Color(0xFFC9C9C9),
+    outline = Color(0xFF969696),
+    outlineVariant = Color(0xFF4B4B4B),
+    surfaceTint = Color(0xFFBDBDBD),
+    surfaceContainerLowest = Color(0xFF111111),
+    surfaceContainerLow = Color(0xFF1B1B1B),
+    surfaceContainer = Color(0xFF242424),
+    surfaceContainerHigh = Color(0xFF2E2E2E),
+    surfaceContainerHighest = Color(0xFF383838)
 )
 
 private val Formas = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    small = CutCornerShape(topEnd = 2.dp),
+    medium = CutCornerShape(topEnd = 4.dp, bottomStart = 2.dp),
+    large = CutCornerShape(topEnd = 7.dp, bottomStart = 3.dp),
+    extraLarge = CutCornerShape(topEnd = 12.dp, bottomStart = 5.dp)
 )
 
 @Composable

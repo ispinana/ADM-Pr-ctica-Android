@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -29,16 +30,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import edu.ucam.mangateka.R
 import edu.ucam.mangateka.data.model.MangaCatalogo
-import edu.ucam.mangateka.ui.theme.PapelEditorial
-import edu.ucam.mangateka.ui.theme.TintaEditorial
+import edu.ucam.mangateka.ui.theme.RojoEditorial
 import edu.ucam.mangateka.viewmodel.CatalogoViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,31 +83,24 @@ fun DetalleCatalogoScreen(
 @Composable
 private fun FichaManga(manga: MangaCatalogo, modifier: Modifier = Modifier) {
     val colores = MaterialTheme.colorScheme
-    val tintas = tintasPortada(manga.id)
     Column(
         modifier = modifier.widthIn(max = 760.dp).fillMaxSize()
             .verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Box(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 172.dp)
-                .clip(MaterialTheme.shapes.extraLarge)
-                .background(Brush.horizontalGradient(listOf(TintaEditorial, tintas.fondo))),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            MotivoEditorial(tintas.acento, Modifier.matchParentSize(), centroHorizontal = 0.91f)
+        MarcoVineta(modifier = Modifier.fillMaxWidth()) {
             Column(
-                modifier = Modifier.padding(start = 20.dp, end = 64.dp, top = 24.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier.fillMaxWidth().heightIn(min = 130.dp).padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterVertically)
             ) {
+                Box(Modifier.size(width = 30.dp, height = 4.dp).background(RojoEditorial))
                 Text(
                     manga.titulo,
                     style = MaterialTheme.typography.headlineLarge,
-                    color = PapelEditorial,
                     modifier = Modifier.semantics { heading() }
                 )
                 if (manga.autor.isNotEmpty()) {
-                    Text(manga.autor, style = MaterialTheme.typography.bodyLarge, color = PapelEditorial)
+                    Text(manga.autor, style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }
@@ -179,7 +170,11 @@ private fun DatoFicha(etiqueta: String, valor: String) {
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(etiqueta, style = MaterialTheme.typography.labelMedium)
-            Text(valor, style = MaterialTheme.typography.titleLarge)
+            Text(
+                valor,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
         }
     }
 }
