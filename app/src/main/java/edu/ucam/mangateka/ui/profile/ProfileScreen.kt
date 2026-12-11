@@ -15,6 +15,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -37,7 +41,8 @@ import edu.ucam.mangateka.ui.auth.AuthUiState
 fun ProfileScreen(
     estado: AuthUiState,
     onGuardarNombre: (String) -> Unit,
-    onCerrarSesion: () -> Unit
+    onCerrarSesion: () -> Unit,
+    onAbrirAjustes: () -> Unit = {}
 ) {
     val usuario = estado.usuario ?: return
     var nombre by remember(usuario.id, usuario.nombre) { mutableStateOf(usuario.nombre) }
@@ -50,11 +55,22 @@ fun ProfileScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text(
-            "Mi perfil",
-            style = MaterialTheme.typography.displaySmall,
-            modifier = Modifier.semantics { heading() }
-        )
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                "Mi perfil",
+                style = MaterialTheme.typography.displaySmall,
+                modifier = Modifier.semantics { heading() }
+            )
+            IconButton(
+                onClick = onAbrirAjustes,
+                modifier = Modifier.align(Alignment.CenterEnd)
+            ) {
+                Icon(Icons.Default.Settings, contentDescription = "Abrir ajustes")
+            }
+        }
         Surface(
             modifier = ancho,
             shape = MaterialTheme.shapes.extraLarge,

@@ -85,4 +85,7 @@ dependencies {
 
     // Iconos de Material
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
+
+    // Escáner QR delegado a Google Play services (sin permiso de cámara en la app)
+    implementation(libs.google.code.scanner)
 }
