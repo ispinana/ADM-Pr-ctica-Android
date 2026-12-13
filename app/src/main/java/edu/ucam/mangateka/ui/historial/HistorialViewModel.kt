@@ -65,7 +65,7 @@ class HistorialViewModel @Inject constructor(
 
     fun decrementarCapitulo(mangaId: String, capituloActual: Int, totalCapitulos: Int, titulo: String, imagenUrl: String) {
         viewModelScope.launch {
-            val nuevoCapitulo = (capituloActual - 1).coerceAtLeast(1)
+            val nuevoCapitulo = (capituloActual - 1).coerceAtLeast(0)
             historialRepository.guardarOActualizarLectura(
                 mangaId = mangaId,
                 titulo = titulo,
@@ -78,7 +78,7 @@ class HistorialViewModel @Inject constructor(
 
     fun toggleCompletado(mangaId: String, estadoActual: Boolean) {
         viewModelScope.launch {
-            historialRepository.cambiarEstadoCompletado(mangaId, estadoActual)
+            historialRepository.cambiarEstadoCompletado(mangaId, !estadoActual)
         }
     }
 

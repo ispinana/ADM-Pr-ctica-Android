@@ -27,6 +27,10 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.core.os.ConfigurationCompat
+
 @Composable
 fun HistorialScreen(
     viewModel: HistorialViewModel = hiltViewModel(),
@@ -62,7 +66,8 @@ fun HistorialContent(
     onEliminarHistorial: (String) -> Unit,
     onMangaClick: (String) -> Unit
 ) {
-    val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+    val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0]?: Locale.ROOT
+    val sdf = remember(locale) { SimpleDateFormat("dd/MM/yyyy HH:mm", locale) }
 
     Scaffold(
         topBar = {
@@ -252,7 +257,7 @@ fun HistorialContent(
                                                 item.imagenUrl
                                             )
                                         },
-                                        enabled = item.capituloActual > 1,
+                                        enabled = item.capituloActual > 0,
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                                     ) {
                                         Icon(Icons.Default.Remove, contentDescription = "Disminuir capítulo", modifier = Modifier.size(18.dp))
