@@ -16,10 +16,10 @@ interface HistorialDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdateHistorial(historial: HistorialEntity)
 
-    @Query("UPDATE historial SET capituloActual = :capitulo, fechaUltimaLectura = :fecha WHERE userId = :userId AND mangaId = :mangaId")
+    @Query("UPDATE historial SET capituloActual = MIN(MAX(:capitulo, 0), totalCapitulos), completado = (MIN(MAX(:capitulo, 0), totalCapitulos) = totalCapitulos), fechaUltimaLectura = :fecha WHERE userId = :userId AND mangaId = :mangaId")
     suspend fun updateCapitulo(userId: String, mangaId: String, capitulo: Int, fecha: Long = System.currentTimeMillis())
 
-    @Query("UPDATE historial SET completado = :completado, fechaUltimaLectura = :fecha WHERE userId = :userId AND mangaId = :mangaId")
+    @Query("UPDATE historial SET completado = :completado, capituloActual = CASE WHEN :completado THEN totalCapitulos ELSE MIN(capituloActual, MAX(totalCapitulos - 1, 0)) END, fechaUltimaLectura = :fecha WHERE userId = :userId AND mangaId = :mangaId")
     suspend fun updateCompletado(userId: String, mangaId: String, completado: Boolean, fecha: Long = System.currentTimeMillis())
 
     @Query("DELETE FROM historial WHERE userId = :userId AND mangaId = :mangaId")

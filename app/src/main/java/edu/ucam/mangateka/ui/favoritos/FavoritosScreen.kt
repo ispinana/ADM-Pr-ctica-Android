@@ -169,7 +169,7 @@ fun FavoritosContent(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Text(
-                                        text = favorito.rating.toString(),
+                                        text = if (favorito.rating < 0.0) "Sin valoración" else favorito.rating.toString(),
                                         style = MaterialTheme.typography.bodyMedium
                                     )
                                 }

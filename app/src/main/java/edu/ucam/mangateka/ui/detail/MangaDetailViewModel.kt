@@ -4,177 +4,112 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import edu.ucam.mangateka.data.repository.CatalogoRepository
 import edu.ucam.mangateka.data.repository.FavoritosRepository
 import edu.ucam.mangateka.data.repository.HistorialRepository
+import edu.ucam.mangateka.navigation.Routes
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class MangaDetailViewModel @Inject constructor(
+    private val catalogoRepository: CatalogoRepository,
     private val favoritosRepository: FavoritosRepository,
     private val historialRepository: HistorialRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
+    private val mangaId = savedStateHandle.get<String>(Routes.MANGA_ID).orEmpty()
+    private val _estado = MutableStateFlow(MangaDetailUiState())
+    val estado = _estado.asStateFlow()
+    private var carga: Job? = null
 
-    private val _estado = MutableStateFlow(MangaDetailUiState(cargando = true))
-    val estado: StateFlow<MangaDetailUiState> = _estado.asStateFlow()
+    init { cargarManga() }
 
-    init {
-        val mangaIdParam: String? = savedStateHandle.get<String>("mangaId")
-        if (!mangaIdParam.isNullOrBlank()) {
-            cargarManga(mangaIdParam)
-        }
-    }
-
-    fun cargarManga(mangaId: String) {
-        // Datos mock/catálogo mientras se integra con Firestore
-        val infoManga = obtenerInfoCatalogado(mangaId)
-        _estado.value = _estado.value.copy(
-            mangaId = mangaId,
-            titulo = infoManga.titulo,
-            descripcion = infoManga.descripcion,
-            genero = infoManga.genero,
-            autor = infoManga.autor,
-            rating = infoManga.rating,
-            totalCapitulos = infoManga.totalCapitulos,
-            imagenUrl = infoManga.imagenUrl,
-            cargando = false
-        )
-
-        viewModelScope.launch {
-            favoritosRepository.esFavorito(mangaId).collectLatest { esFav ->
-                _estado.value = _estado.value.copy(esFavorito = esFav)
-            }
-        }
-
-        viewModelScope.launch {
-            historialRepository.obtenerProgresoManga(mangaId).collectLatest { prog ->
-                _estado.value = _estado.value.copy(progreso = prog)
+    fun cargarManga() {
+        if (_estado.value.guardando) return
+        carga?.cancel()
+        _estado.value = MangaDetailUiState()
+        carga = viewModelScope.launch {
+            try {
+                val manga = if (mangaId.isBlank()) null else catalogoRepository.obtenerManga(mangaId)
+                if (manga == null) {
+                    _estado.value = MangaDetailUiState(cargando = false, error = "No se encontró la obra")
+                    return@launch
+                }
+                // Un único colector combina los dos flujos locales para la misma obra.
+                combine(
+                    favoritosRepository.esFavorito(mangaId),
+                    historialRepository.obtenerProgresoManga(mangaId)
+                ) { favorito, progreso -> favorito to progreso }
+                    .collect { (favorito, progreso) ->
+                        _estado.update {
+                            it.copy(manga = manga, esFavorito = favorito, progreso = progreso,
+                                cargando = false, error = null)
+                        }
+                    }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _estado.value = MangaDetailUiState(cargando = false, error = "No se pudo cargar la obra")
             }
         }
     }
 
     fun toggleFavorito() {
-        val actual = _estado.value
-        if (actual.mangaId.isBlank()) return
-        viewModelScope.launch {
+        val manga = _estado.value.manga ?: return
+        guardar {
             favoritosRepository.toggleFavorito(
-                mangaId = actual.mangaId,
-                titulo = actual.titulo,
-                imagenUrl = actual.imagenUrl,
-                genero = actual.genero,
-                rating = actual.rating
+                mangaId = manga.id,
+                titulo = manga.titulo,
+                genero = manga.generos.joinToString(" / "),
+                rating = manga.rating ?: -1.0
             )
         }
     }
 
     fun actualizarCapitulo(capitulo: Int) {
-        val actual = _estado.value
-        if (actual.mangaId.isBlank()) return
-        viewModelScope.launch {
+        val manga = _estado.value.manga ?: return
+        val total = manga.totalCapitulos?.takeIf { it > 0 } ?: return
+        guardar {
             historialRepository.guardarOActualizarLectura(
-                mangaId = actual.mangaId,
-                titulo = actual.titulo,
-                imagenUrl = actual.imagenUrl,
+                mangaId = manga.id,
+                titulo = manga.titulo,
                 capituloActual = capitulo,
-                totalCapitulos = actual.totalCapitulos
+                totalCapitulos = total
             )
         }
     }
 
     fun toggleCompletado() {
         val actual = _estado.value
-        val estaCompletado = actual.progreso?.completado ?: false
-        if (actual.mangaId.isBlank()) return
+        val manga = actual.manga ?: return
+        val total = manga.totalCapitulos?.takeIf { it > 0 } ?: return
+        // Completar equivale a leer todos los capítulos; reabrir, a dejar uno pendiente.
+        val nuevo = if ((actual.progreso?.capituloActual ?: 0) >= total) total - 1 else total
+        actualizarCapitulo(nuevo)
+    }
+
+    private fun guardar(accion: suspend () -> Unit) {
+        val actual = _estado.value
+        if (actual.cargando || actual.guardando || actual.error != null) return
+        _estado.update { it.copy(guardando = true, errorAccion = null) }
         viewModelScope.launch {
-            if (actual.progreso == null) {
-                historialRepository.guardarOActualizarLectura(
-                    mangaId = actual.mangaId,
-                    titulo = actual.titulo,
-                    imagenUrl = actual.imagenUrl,
-                    capituloActual = actual.totalCapitulos,
-                    totalCapitulos = actual.totalCapitulos
-                )
-            } else {
-                historialRepository.cambiarEstadoCompletado(actual.mangaId, estaCompletado)
+            try {
+                accion()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _estado.update { it.copy(errorAccion = "No se pudo guardar el cambio. Inténtalo de nuevo.") }
+            } finally {
+                _estado.update { it.copy(guardando = false) }
             }
         }
     }
-
-    private fun obtenerInfoCatalogado(id: String): MangaMockInfo {
-        return when (id.lowercase()) {
-            "one-piece", "one piece", "1" -> MangaMockInfo(
-                titulo = "One Piece",
-                descripcion = "Monkey D. Luffy se embarca en un viaje para convertirse en el Rey de los Piratas y encontrar el legendario tesoro One Piece.",
-                genero = "Aventura / Shonen",
-                autor = "Eiichiro Oda",
-                rating = 4.9,
-                totalCapitulos = 1110,
-                imagenUrl = ""
-            )
-            "naruto", "2" -> MangaMockInfo(
-                titulo = "Naruto",
-                descripcion = "Naruto Uzumaki, un joven ninja marginado, sueña con convertirse en Hokage y ser reconocido por su aldea.",
-                genero = "Acción / Ninja",
-                autor = "Masashi Kishimoto",
-                rating = 4.8,
-                totalCapitulos = 700,
-                imagenUrl = ""
-            )
-            "attack-on-titan", "attack on titan", "3" -> MangaMockInfo(
-                titulo = "Attack on Titan",
-                descripcion = "La humanidad lucha por sobrevivir tras unas gigantescas murallas que la protegen de temibles criaturas conocidas como Titanes.",
-                genero = "Fantasía oscura / Acción",
-                autor = "Hajime Isayama",
-                rating = 4.9,
-                totalCapitulos = 139,
-                imagenUrl = ""
-            )
-            "death-note", "death note", "4" -> MangaMockInfo(
-                titulo = "Death Note",
-                descripcion = "Un estudiante de secundaria descubre un cuaderno sobrenatural que le concede el poder de matar a cualquiera cuyo nombre escriba en él.",
-                genero = "Misterio / Thriller",
-                autor = "Tsugumi Ohba",
-                rating = 4.7,
-                totalCapitulos = 108,
-                imagenUrl = ""
-            )
-            "dragon-ball", "dragon ball", "5" -> MangaMockInfo(
-                titulo = "Dragon Ball",
-                descripcion = "Goku inicia una búsqueda legendaria de las siete Esferas del Dragón mientras entrena para enfrentarse a luchadores cada vez más poderosos.",
-                genero = "Artes Marciales / Shonen",
-                autor = "Akira Toriyama",
-                rating = 4.8,
-                totalCapitulos = 519,
-                imagenUrl = ""
-            )
-            else -> MangaMockInfo(
-                titulo = id.replace("-", " ").capitalizeWords(),
-                descripcion = "Información detallada de la obra $id en el catálogo de Mangateka.",
-                genero = "Manga / General",
-                autor = "Mangaka",
-                rating = 4.5,
-                totalCapitulos = 100,
-                imagenUrl = ""
-            )
-        }
-    }
-}
-
-private data class MangaMockInfo(
-    val titulo: String,
-    val descripcion: String,
-    val genero: String,
-    val autor: String,
-    val rating: Double,
-    val totalCapitulos: Int,
-    val imagenUrl: String
-)
-
-private fun String.capitalizeWords(): String {
-    return split(" ").joinToString(" ") { it.replaceFirstChar { char -> char.uppercase() } }
 }

@@ -27,16 +27,18 @@ class HistorialRepository @Inject constructor(
         titulo: String,
         imagenUrl: String = "",
         capituloActual: Int,
-        totalCapitulos: Int = 100
+        totalCapitulos: Int
     ) {
         val uid = authRepository.uidActual ?: return
-        val completado = capituloActual >= totalCapitulos
+        require(totalCapitulos > 0) { "El total de capítulos debe ser positivo" }
+        val capituloValidado = capituloActual.coerceIn(0, totalCapitulos)
+        val completado = capituloValidado == totalCapitulos
         val registro = HistorialEntity(
             userId = uid,
             mangaId = mangaId,
             titulo = titulo,
             imagenUrl = imagenUrl,
-            capituloActual = capituloActual,
+            capituloActual = capituloValidado,
             totalCapitulos = totalCapitulos,
             fechaUltimaLectura = System.currentTimeMillis(),
             completado = completado
@@ -49,9 +51,9 @@ class HistorialRepository @Inject constructor(
         historialDao.updateCapitulo(uid, mangaId, capitulo)
     }
 
-    suspend fun cambiarEstadoCompletado(mangaId: String, estaCompletado: Boolean) {
+    suspend fun cambiarEstadoCompletado(mangaId: String, nuevoEstado: Boolean) {
         val uid = authRepository.uidActual ?: return
-        historialDao.updateCompletado(uid, mangaId, estaCompletado)
+        historialDao.updateCompletado(uid, mangaId, nuevoEstado)
     }
 
     suspend fun eliminarHistorial(mangaId: String) {

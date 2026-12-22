@@ -26,8 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -37,17 +35,17 @@ import androidx.compose.ui.unit.dp
 import edu.ucam.mangateka.R
 import edu.ucam.mangateka.data.model.MangaCatalogo
 import edu.ucam.mangateka.ui.theme.RojoEditorial
-import edu.ucam.mangateka.viewmodel.CatalogoViewModel
+import edu.ucam.mangateka.ui.detail.MangaDetailUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetalleCatalogoScreen(
-    mangaId: String,
-    viewModel: CatalogoViewModel,
-    volver: () -> Unit
+    estado: MangaDetailUiState,
+    volver: () -> Unit,
+    reintentar: () -> Unit,
+    contenidoBiblioteca: @Composable () -> Unit
 ) {
-    val estado by viewModel.estado.collectAsState()
-    val manga = estado.mangas.firstOrNull { it.id == mangaId }
+    val manga = estado.manga
     val colores = MaterialTheme.colorScheme
 
     Scaffold(
@@ -67,13 +65,13 @@ fun DetalleCatalogoScreen(
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
             when {
                 estado.cargando -> CircularProgressIndicator()
-                estado.error -> Box(Modifier.padding(18.dp)) {
-                    MensajeCatalogo("No se pudo cargar la obra", onReintentar = viewModel::cargarCatalogo)
+                estado.error != null -> Box(Modifier.padding(18.dp)) {
+                    MensajeCatalogo(estado.error, onReintentar = reintentar)
                 }
                 manga == null -> Box(Modifier.padding(18.dp)) {
-                    MensajeCatalogo("No se encontró la obra", onReintentar = viewModel::cargarCatalogo)
+                    MensajeCatalogo("No se encontró la obra", onReintentar = reintentar)
                 }
-                else -> FichaManga(manga, Modifier.align(Alignment.TopCenter))
+                else -> FichaManga(manga, Modifier.align(Alignment.TopCenter), contenidoBiblioteca)
             }
         }
     }
@@ -81,7 +79,11 @@ fun DetalleCatalogoScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FichaManga(manga: MangaCatalogo, modifier: Modifier = Modifier) {
+private fun FichaManga(
+    manga: MangaCatalogo,
+    modifier: Modifier = Modifier,
+    contenidoBiblioteca: @Composable () -> Unit
+) {
     val colores = MaterialTheme.colorScheme
     Column(
         modifier = modifier.widthIn(max = 760.dp).fillMaxSize()
@@ -155,6 +157,7 @@ private fun FichaManga(manga: MangaCatalogo, modifier: Modifier = Modifier) {
                 )
             }
         }
+        contenidoBiblioteca()
     }
 }
 

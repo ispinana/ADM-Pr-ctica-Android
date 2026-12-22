@@ -28,10 +28,8 @@ import edu.ucam.mangateka.ui.detail.MangaDetailScreen
 import edu.ucam.mangateka.ui.favoritos.FavoritosScreen
 import edu.ucam.mangateka.ui.historial.HistorialScreen
 import edu.ucam.mangateka.ui.profile.ProfileScreen
-import edu.ucam.mangateka.ui.catalog.DetalleCatalogoScreen
 import edu.ucam.mangateka.ui.settings.GeneralSettingsRoute
 import edu.ucam.mangateka.ui.settings.SettingsScreen
-import edu.ucam.mangateka.viewmodel.CatalogoViewModel
 
 @Composable
 fun NavigationWrapper(
@@ -204,7 +202,7 @@ fun NavigationWrapper(
 
                     HomeScreen(
                         abrirManga = { mangaId ->
-                            navController.navigate(Routes.catalogoDetail(mangaId)) {
+                            navController.navigate(Routes.mangaDetail(mangaId)) {
                                 launchSingleTop = true
                             }
                         },
@@ -252,16 +250,8 @@ fun NavigationWrapper(
                 composable(
                     route = Routes.MANGA_DETAIL_ROUTE,
                     arguments = listOf(navArgument(Routes.MANGA_ID) { type = NavType.StringType })
-                ) { entrada ->
-                    val mangaId = requireNotNull(entrada.arguments?.getString(Routes.MANGA_ID))
-                    val inicio = remember(entrada) { navController.getBackStackEntry(Routes.HOME) }
-                    val catalogoViewModel: CatalogoViewModel = hiltViewModel(inicio)
-
-                    DetalleCatalogoScreen(
-                        mangaId = mangaId,
-                        viewModel = catalogoViewModel,
-                        volver = { navController.popBackStack() }
-                    )
+                ) {
+                    MangaDetailScreen(onVolver = { navController.popBackStack() })
                 }
 
                 composable(Routes.FAVORITOS) {
@@ -277,17 +267,6 @@ fun NavigationWrapper(
                         onMangaClick = { mangaId ->
                             navController.navigate(Routes.mangaDetail(mangaId))
                         }
-                    )
-                }
-
-                composable(
-                    route = Routes.LIBRARY_DETAIL_ROUTE,
-                    arguments = listOf(navArgument(Routes.MANGA_ID) { type = NavType.StringType })
-                ) { entrada ->
-                    val mangaId = requireNotNull(entrada.arguments?.getString(Routes.MANGA_ID))
-                    MangaDetailScreen(
-                        mangaId = mangaId,
-                        onVolver = { navController.popBackStack() }
                     )
                 }
 
